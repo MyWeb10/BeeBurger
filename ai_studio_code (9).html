@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeeBurger — برجر على الفحم طازة ومقرمش | بنها</title>
+  <meta name="description" content="BeeBurger مطعم برجر ووجبات سريعة في بنها، القليوبية. برجر طازة يتعملك وقت الطلب، بطاطس مقرمشة، استلام من المطعم أو أكل في المكان." />
+
+  <!-- Google Fonts: Lalezar (Headings) + Tajawal (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #121110;
+      --bg-elevated: #1a1817;
+      --bg-card: #211e1c;
+      --flame: #ff5a1f;
+      --flame-dim: rgba(255, 90, 31, 0.14);
+      --flame-border: rgba(255, 90, 31, 0.32);
+      --mustard: #ffc233;
+      --mustard-dim: rgba(255, 194, 51, 0.15);
+      --mustard-border: rgba(255, 194, 51, 0.40);
+      --cream: #fff6e9;
+      --muted: #b8aca0;
+      --radius: 18px;
+      --radius-sm: 14px;
+      --radius-lg: 24px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      --chunky-shadow: 0 8px 0 rgba(0, 0, 0, 0.45), 0 16px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+
+    body {
+      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
+      font-weight: 500;
+      background-color: var(--bg);
+      color: var(--cream);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 84px;
+      /* نمط خلية النحل (Hexagon / Honeycomb) بتدرجات CSS خفيفة مع توهج اللهب والخردل */
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(255, 90, 31, 0.20), transparent 44%),
+        radial-gradient(circle at 12% 22%, rgba(255, 194, 51, 0.12), transparent 38%),
+        linear-gradient(30deg, rgba(255, 194, 51, 0.035) 12%, transparent 12.5%, transparent 87%, rgba(255, 194, 51, 0.035) 87.5%, rgba(255, 194, 51, 0.035)),
+        linear-gradient(150deg, rgba(255, 194, 51, 0.035) 12%, transparent 12.5%, transparent 87%, rgba(255, 194, 51, 0.035) 87.5%, rgba(255, 194, 51, 0.035)),
+        linear-gradient(30deg, rgba(255, 194, 51, 0.035) 12%, transparent 12.5%, transparent 87%, rgba(255, 194, 51, 0.035) 87.5%, rgba(255, 194, 51, 0.035)),
+        linear-gradient(150deg, rgba(255, 194, 51, 0.035) 12%, transparent 12.5%, transparent 87%, rgba(255, 194, 51, 0.035) 87.5%, rgba(255, 194, 51, 0.035)),
+        linear-gradient(60deg, rgba(255, 90, 31, 0.03) 25%, transparent 25.5%, transparent 75%, rgba(255, 90, 31, 0.03) 75%, rgba(255, 90, 31, 0.03)),
+        linear-gradient(60deg, rgba(255, 90, 31, 0.03) 25%, transparent 25.5%, transparent 75%, rgba(255, 90, 31, 0.03) 75%, rgba(255, 90, 31, 0.03));
+      background-size:
+        100% 100%,
+        100% 100%,
+        48px 84px,
+        48px 84px,
+        48px 84px,
+        48px 84px,
+        48px 84px,
+        48px 84px;
+      background-position:
+        0 0,
+        0 0,
+        0 0,
+        0 0,
+        24px 42px,
+        24px 42px,
+        0 0,
+        24px 42px;
+    }
+
+    @media (min-width: 768px) { body { padding-bottom: 0; } }
+
+    h1, h2, h3, .display {
+      font-family: "Lalezar", "Tajawal", sans-serif;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    :focus-visible {
+      outline: 3px solid var(--mustard);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+      padding-inline: 16px;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(18, 17, 16, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--flame-border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 72px;
+      padding-block: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hex-badge {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--flame), var(--mustard));
+      clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+      box-shadow: 0 4px 12px rgba(255, 90, 31, 0.35);
+      flex-shrink: 0;
+    }
+
+    .hex-inner {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      background: #1a1817;
+      clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+      font-size: 1.25rem;
+    }
+
+    .brand-name {
+      font-family: "Lalezar", "Tajawal", sans-serif;
+      font-size: 1.55rem;
+      color: var(--mustard);
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-tag {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--flame);
+      line-height: 1.2;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-links a:hover, .nav-links a:focus-visible {
+      background: var(--mustard-dim);
+      color: var(--mustard);
+      outline: none;
+    }
+
+    @media (max-width: 639px) {
+      .brand-tag { display: none; }
+      .nav-links a { font-size: 0.8rem; padding: 5px 8px; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 16px;
+      font-family: "Tajawal", sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--mustard);
+      color: #121110;
+      box-shadow: 0 4px 0 #b88208;
+    }
+    .btn-primary:hover { background: #ffd166; }
+
+    .btn-flame {
+      background: linear-gradient(135deg, var(--flame), #ff7a2f);
+      color: #fff6e9;
+      border-color: rgba(255, 194, 51, 0.35);
+      box-shadow: 0 4px 0 #b03307;
+    }
+    .btn-flame:hover { background: linear-gradient(135deg, #ff713d, #ff914d); }
+
+    .btn-outline {
+      background: rgba(255, 246, 233, 0.05);
+      color: var(--mustard);
+      border-color: var(--mustard-border);
+    }
+    .btn-outline:hover { background: var(--mustard-dim); }
+
+    .btn:hover, .btn:focus-visible {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 0 3px rgba(255, 194, 51, 0.35), 0 10px 22px rgba(0, 0, 0, 0.45);
+      outline: none;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      border-radius: 12px;
+    }
+
+    /* Section rhythm */
+    section { padding-block: 38px; }
+    @media (min-width: 768px) { section { padding-block: 56px; } }
+
+    .section-header { text-align: center; margin-bottom: 26px; }
+    .section-title {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      color: var(--mustard);
+      margin-bottom: 6px;
+    }
+    .section-subtitle { color: var(--muted); font-size: 0.98rem; max-width: 620px; margin-inline: auto; }
+    .divider {
+      width: 76px;
+      height: 5px;
+      background: linear-gradient(90deg, var(--flame), var(--mustard));
+      margin: 12px auto 0;
+      border-radius: 99px;
+    }
+
+    /* Hero */
+    .hero { padding-top: 26px; padding-bottom: 22px; }
+
+    .hero-card {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 90, 31, 0.24), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(255, 194, 51, 0.16), transparent 44%),
+        var(--bg-card);
+      border: 2px solid var(--flame-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--chunky-shadow);
+      padding: clamp(24px, 5vw, 52px) clamp(18px, 4vw, 40px);
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--flame-dim);
+      border: 2px solid var(--flame-border);
+      color: var(--cream);
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 8vw, 4.6rem);
+      color: var(--mustard);
+      line-height: 1.05;
+      text-shadow: 0 5px 0 rgba(255, 90, 31, 0.35);
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+      font-weight: 800;
+      color: var(--flame);
+      margin-bottom: 12px;
+    }
+
+    .hero-tagline {
+      font-size: clamp(1rem, 2.3vw, 1.2rem);
+      color: var(--cream);
+      max-width: 670px;
+      margin: 0 auto 24px;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Cards */
+    .info-card, .featured-card, .gallery-card, .panel-card {
+      background: var(--bg-card);
+      border: 2px solid rgba(255, 194, 51, 0.2);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .info-card:hover, .featured-card:hover, .gallery-card:hover {
+      border-color: var(--flame);
+      transform: translateY(-3px);
+    }
+
+    /* Info Cards Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .info-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .info-card {
+      padding: 20px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      background: linear-gradient(135deg, var(--flame-dim), var(--mustard-dim));
+      border: 2px solid var(--mustard-border);
+      border-radius: 16px;
+    }
+
+    .info-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .info-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .info-strip {
+      margin-top: 18px;
+      background: linear-gradient(90deg, rgba(255, 90, 31, 0.16), var(--bg-card), rgba(255, 194, 51, 0.16));
+      border: 2px solid var(--mustard-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 24px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .info-strip a {
+      color: var(--mustard);
+      text-decoration: underline;
+    }
+
+    /* About */
+    .about-card {
+      padding: clamp(22px, 4vw, 36px);
+      text-align: center;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255, 194, 51, 0.1), transparent 45%),
+        var(--bg-card);
+    }
+
+    .about-text {
+      font-size: clamp(1rem, 2.2vw, 1.12rem);
+      max-width: 760px;
+      margin: 0 auto 20px;
+      color: var(--cream);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--flame-dim);
+      border: 2px solid var(--flame-border);
+      color: var(--cream);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Most Ordered (4 cards, aspect 4/5) */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 560px) { .featured-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .featured-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .featured-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .featured-media {
+      aspect-ratio: 4 / 5;
+      background: #171513;
+      border-bottom: 2px solid rgba(255, 194, 51, 0.18);
+      overflow: hidden;
+    }
+
+    .featured-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .featured-card:hover .featured-media img { transform: scale(1.04); }
+
+    .featured-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .featured-title {
+      font-family: "Lalezar", "Tajawal", sans-serif;
+      font-size: 1.45rem;
+      color: var(--mustard);
+      line-height: 1.2;
+    }
+
+    .featured-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: auto;
+    }
+
+    .featured-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px dashed rgba(255, 194, 51, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Interactive Menu */
+    .menu-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .search-wrap {
+      max-width: 520px;
+      width: 100%;
+      margin-inline: auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 2px solid var(--mustard-border);
+      color: var(--cream);
+      font-family: "Tajawal", sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--flame);
+      box-shadow: 0 0 0 3px var(--flame-dim);
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 194, 51, 0.25);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: "Tajawal", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cat-btn:hover { border-color: var(--flame); color: var(--cream); }
+    .cat-btn.active { background: var(--mustard); color: #121110; border-color: var(--mustard); }
+
+    .menu-group { margin-bottom: 26px; }
+    .menu-group[hidden] { display: none; }
+
+    .menu-group-title {
+      font-size: 1.65rem;
+      color: var(--mustard);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--flame-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 2px solid rgba(255, 194, 51, 0.16);
+      border-radius: 16px;
+      padding: 14px 16px;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+    .menu-item[hidden] { display: none; }
+    .menu-item:hover { border-color: var(--flame); background: #262220; }
+    .item-name { font-size: 1.02rem; font-weight: 800; color: var(--cream); }
+    .item-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+    .item-price {
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--flame);
+      background: var(--flame-dim);
+      border: 1px solid var(--flame-border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .menu-note {
+      margin-top: 18px;
+      background: var(--mustard-dim);
+      border: 2px solid var(--mustard-border);
+      border-radius: 16px;
+      padding: 13px 18px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .menu-note a {
+      color: var(--mustard);
+      text-decoration: underline;
+      font-weight: 800;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 34px 20px;
+      background: var(--bg-card);
+      border: 2px dashed var(--flame-border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .no-results[hidden] { display: none; }
+    .no-results h3 { color: var(--mustard); font-size: 1.6rem; margin-bottom: 6px; }
+
+    /* Gallery (6 images, aspect 4/5) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .gallery-card {
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      aspect-ratio: 4 / 5;
+      text-align: right;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .gallery-card:hover img { transform: scale(1.05); }
+
+    .gallery-caption {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      padding: 26px 12px 10px;
+      background: linear-gradient(to top, rgba(18, 17, 16, 0.95), transparent);
+      color: var(--cream);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 9, 8, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox[hidden] { display: none; }
+
+    .lightbox-dialog {
+      max-width: 520px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 2px solid var(--mustard-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+
+    .lightbox-img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: #171513;
+    }
+
+    .lightbox-bar {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 2px solid rgba(255, 194, 51, 0.2);
+    }
+
+    .lightbox-title { color: var(--mustard); font-weight: 800; }
+
+    .lightbox-close {
+      background: var(--flame);
+      color: var(--cream);
+      border: 0;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: "Tajawal", sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lightbox-close:hover { background: #ff7a45; }
+
+    /* Location */
+    .location-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 820px) {
+      .location-grid { grid-template-columns: 1fr 1.25fr; align-items: stretch; }
+    }
+
+    .panel-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .location-meta { display: grid; gap: 14px; }
+    .location-line { display: flex; align-items: flex-start; gap: 10px; font-size: 0.96rem; }
+    .location-line strong { color: var(--mustard); }
+
+    .hours-box {
+      background: var(--flame-dim);
+      border: 2px solid var(--flame-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .location-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .map-wrap {
+      background: var(--bg-card);
+      border: 2px solid var(--mustard-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 320px;
+      box-shadow: var(--shadow);
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      border: 0;
+      display: block;
+    }
+
+    /* Reviews CTA */
+    .reviews-cta-card {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 90, 31, 0.22), transparent 50%),
+        radial-gradient(circle at 15% 80%, rgba(255, 194, 51, 0.14), transparent 50%),
+        var(--bg-card);
+      border: 2px solid var(--mustard-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(26px, 5vw, 44px) 20px;
+      text-align: center;
+      box-shadow: var(--chunky-shadow);
+    }
+
+    .reviews-cta-title {
+      font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+      color: var(--mustard);
+      margin-bottom: 10px;
+    }
+
+    .reviews-cta-sub {
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 20px;
+    }
+
+    /* Order / Contact */
+    .contact-card {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 90, 31, 0.22), transparent 50%),
+        var(--bg-card);
+      border: 2px solid var(--flame-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(26px, 5vw, 44px) 20px;
+      text-align: center;
+      box-shadow: var(--chunky-shadow);
+      scroll-margin-top: 84px;
+    }
+
+    .phone-big {
+      display: inline-block;
+      direction: ltr;
+      font-family: "Lalezar", "Tajawal", sans-serif;
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
+      color: var(--mustard);
+      letter-spacing: 0.04em;
+      margin-block: 8px 18px;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .contact-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 250;
+      background: var(--mustard);
+      color: #121110;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    @media (min-width: 768px) {
+      .toast { bottom: 26px; }
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 2px solid var(--flame-border);
+      padding-block: 26px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: #0d0c0b;
+    }
+
+    .footer-brand {
+      font-family: "Lalezar", "Tajawal", sans-serif;
+      font-size: 1.45rem;
+      color: var(--mustard);
+      margin-bottom: 4px;
+    }
+
+    /* Mobile bottom bar */
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0; inset-inline: 0;
+      z-index: 100;
+      background: rgba(18, 17, 16, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 2px solid var(--flame-border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) { .mobile-bottom-bar { display: none; } }
+    .mobile-bar-btn {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px;
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1) الشريط العلوي المثبت -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" aria-label="العودة إلى أعلى صفحة BeeBurger">
+        <span class="hex-badge" aria-hidden="true">
+          <span class="hex-inner">🐝</span>
+        </span>
+        <span>
+          <span class="brand-name">BeeBurger</span>
+          <span class="brand-tag">برجر على الفحم · بنها</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#menu">المنيو</a>
+        <a href="#about">عننا</a>
+        <a href="#location">المكان</a>
+        <a href="#order">اطلب</a>
+        <a href="#contact">تواصل</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- 2) الواجهة الرئيسية (Hero) -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <span class="hero-badge">📍 بنها — قسم بنها، القليوبية</span>
+
+          <h1 class="hero-title">BeeBurger</h1>
+          <p class="hero-sub">برجر على الفحم · طازة ومقرمش</p>
+          <p class="hero-tagline">برجر طازة يتعملك على طول، بطاطس سخنة، وسعر يرضيك — استلام أو أكل في المطعم</p>
+
+          <div class="hero-actions">
+            <a href="#menu" class="btn btn-primary" aria-label="تصفح منيو BeeBurger">🍔 شوف المنيو</a>
+            <a href="tel:01070131408" class="btn btn-outline" aria-label="اتصل بمطعم BeeBurger على رقم 01070131408">📞 اتصل بينا</a>
+            <a
+              href="https://wa.me/201070131408"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-flame"
+              aria-label="اطلب من BeeBurger عبر واتساب"
+            >🛍️ اطلب واتساب</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) بطاقات المعلومات السريعة -->
+    <section aria-label="مميزات وخدمات BeeBurger">
+      <div class="container">
+        <div class="info-grid">
+          <article class="info-card">
+            <div class="info-icon" aria-hidden="true">🍔</div>
+            <h2 class="info-title">برجر طازة</h2>
+            <p class="info-sub">يتجهزلك وقت الطلب</p>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon" aria-hidden="true">🛍️</div>
+            <h2 class="info-title">استلام من المطعم</h2>
+            <p class="info-sub">خدمة Takeaway سريعة</p>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon" aria-hidden="true">🪑</div>
+            <h2 class="info-title">أكل في المطعم</h2>
+            <p class="info-sub">خدمة Dine-in مريحة</p>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon" aria-hidden="true">🐝</div>
+            <h2 class="info-title">أسعار على قد الإيد</h2>
+            <p class="info-sub">طعم قوي وسعر يرضيك</p>
+          </article>
+        </div>
+
+        <div class="info-strip">
+          <span>📍 F54Q+F75، قسم بنها</span>
+          <span>📞 <a href="tel:01070131408" dir="ltr">010 70131408</a></span>
+          <span>المواعيد: اتصل للتأكد (<a href="tel:01070131408">اتصل الآن</a>)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4) عننا -->
+    <section id="about">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">عن BeeBurger</h2>
+          <p class="section-subtitle">برجر محلي في بنها بطعم الشوي على الفحم</p>
+          <div class="divider"></div>
+        </div>
+
+        <div class="panel-card about-card">
+          <p class="about-text">
+            <strong>BeeBurger</strong> هو مطعم برجر محلي في بنها؛ بنقدملك برجر طازة يتعملك وقت الطلب،
+            مع بطاطس مقرمشة، وصوصات بيتي تظبط الأكلة. تقدر تاكل في المطعم أو تطلب للاستلام السريع من المكان مباشرة.
+          </p>
+
+          <div class="tags-row" aria-label="مميزات BeeBurger">
+            <span class="tag-pill">🍔 برجر طازة</span>
+            <span class="tag-pill">🔥 مشوي على الفحم</span>
+            <span class="tag-pill">🛍️ استلام سريع</span>
+            <span class="tag-pill">🐝 مكان محلي</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5) الأكثر طلباً -->
+    <section id="featured">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">الأكثر طلباً</h2>
+          <p class="section-subtitle">اختيارات البرجر والوجبات الأشهر</p>
+          <div class="divider"></div>
+        </div>
+
+        <div class="featured-grid">
+          <!-- 1: كلاسيك برجر -->
+          <article class="featured-card">
+            <div class="featured-media">
+              <!-- استبدل الصورة هنا: ضع مسار صورة كلاسيك برجر الحقيقية (بنسبة 4:5) -->
+              <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='bb1' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23ff5a1f' stop-opacity='0.36'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23bb1)'/%3E%3Crect x='20' y='20' width='360' height='460' rx='20' fill='none' stroke='%23ffc233' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%8D%94%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='26' font-weight='800'%3E%D9%83%D9%84%D8%A7%D8%B3%D9%8A%D9%83 %D8%A8%D8%B1%D8%AC%D8%B1%3C/text%3E%3Ctext x='200' y='320' text-anchor='middle' fill='%23b8aca0' font-family='Tajawal,sans-serif' font-size='15'%3EBeeBurger%3C/text%3E%3C/svg%3E" alt="صورة توضيحية لكلاسيك برجر من BeeBurger" />
+            </div>
+            <div class="featured-body">
+              <h3 class="featured-title">كلاسيك برجر</h3>
+              <p class="featured-desc">قطعة برجر مشوية طازة مع صوصات بيتي.</p>
+              <div class="featured-footer">
+                <span class="item-price">حسب الطلب</span>
+                <a href="tel:01070131408" class="btn btn-outline btn-sm" aria-label="اتصل للاستفسار عن سعر كلاسيك برجر">📞 اسأل عن السعر</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2: تشيز برجر -->
+          <article class="featured-card">
+            <div class="featured-media">
+              <!-- استبدل الصورة هنا: ضع مسار صورة تشيز برجر الحقيقية (بنسبة 4:5) -->
+              <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='bb2' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23ffc233' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23bb2)'/%3E%3Crect x='20' y='20' width='360' height='460' rx='20' fill='none' stroke='%23ff5a1f' stroke-opacity='0.45' stroke-width='2'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%8D%94%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='26' font-weight='800'%3E%D8%AA%D8%B4%D9%8A%D8%B2 %D8%A8%D8%B1%D8%AC%D8%B1%3C/text%3E%3Ctext x='200' y='320' text-anchor='middle' fill='%23b8aca0' font-family='Tajawal,sans-serif' font-size='15'%3EBeeBurger%3C/text%3E%3C/svg%3E" alt="صورة توضيحية لتشيز برجر من BeeBurger" />
+            </div>
+            <div class="featured-body">
+              <h3 class="featured-title">تشيز برجر</h3>
+              <p class="featured-desc">برجر مشوي على الفحم مع جبنة شيدر سايحة.</p>
+              <div class="featured-footer">
+                <span class="item-price">حسب الطلب</span>
+                <a href="tel:01070131408" class="btn btn-outline btn-sm" aria-label="اتصل للاستفسار عن سعر تشيز برجر">📞 اسأل عن السعر</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3: دبل برجر -->
+          <article class="featured-card">
+            <div class="featured-media">
+              <!-- استبدل الصورة هنا: ضع مسار صورة دبل برجر الحقيقية (بنسبة 4:5) -->
+              <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='bb3' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23ff5a1f' stop-opacity='0.38'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23bb3)'/%3E%3Crect x='20' y='20' width='360' height='460' rx='20' fill='none' stroke='%23ffc233' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%94%A5%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='26' font-weight='800'%3E%D8%AF%D8%A8%D9%84 %D8%A8%D8%B1%D8%AC%D8%B1%3C/text%3E%3Ctext x='200' y='320' text-anchor='middle' fill='%23b8aca0' font-family='Tajawal,sans-serif' font-size='15'%3EBeeBurger%3C/text%3E%3C/svg%3E" alt="صورة توضيحية لدبل برجر من BeeBurger" />
+            </div>
+            <div class="featured-body">
+              <h3 class="featured-title">دبل برجر</h3>
+              <p class="featured-desc">قطعتين برجر مشوي على الفحم لعشاق الطعم القوي.</p>
+              <div class="featured-footer">
+                <span class="item-price">حسب الطلب</span>
+                <a href="tel:01070131408" class="btn btn-outline btn-sm" aria-label="اتصل للاستفسار عن سعر دبل برجر">📞 اسأل عن السعر</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4: وجبة برجر بالبطاطس والبيبسي -->
+          <article class="featured-card">
+            <div class="featured-media">
+              <!-- استبدل الصورة هنا: ضع مسار صورة وجبة البرجر الحقيقية (بنسبة 4:5) -->
+              <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='bb4' cx='50%25' cy='45%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%23ffc233' stop-opacity='0.32'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23bb4)'/%3E%3Crect x='20' y='20' width='360' height='460' rx='20' fill='none' stroke='%23ff5a1f' stroke-opacity='0.45' stroke-width='2'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='56'%3E%F0%9F%8D%94%F0%9F%8D%9F%F0%9F%A5%A4%3C/text%3E%3Ctext x='200' y='282' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='22' font-weight='800'%3E%D9%88%D8%AC%D8%A8%D8%A9 %D8%A8%D8%B1%D8%AC%D8%B1%3C/text%3E%3Ctext x='200' y='316' text-anchor='middle' fill='%23b8aca0' font-family='Tajawal,sans-serif' font-size='15'%3E%D8%A8%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D8%B7%D8%B3 %D9%88%D8%A7%D9%84%D8%A8%D9%8A%D8%A8%D8%B3%D9%8A%3C/text%3E%3C/svg%3E" alt="صورة توضيحية لوجبة برجر بالبطاطس والبيبسي من BeeBurger" />
+            </div>
+            <div class="featured-body">
+              <h3 class="featured-title">وجبة برجر بالبطاطس والبيبسي</h3>
+              <p class="featured-desc">برجر طازة + بطاطس مقرمشة سخنة + بيبسي ساقع.</p>
+              <div class="featured-footer">
+                <span class="item-price">حسب الطلب</span>
+                <a href="tel:01070131408" class="btn btn-outline btn-sm" aria-label="اتصل للاستفسار عن سعر وجبة برجر بالبطاطس والبيبسي">📞 اسأل عن السعر</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6) المنيو التفاعلي -->
+    <section id="menu">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">المنيو</h2>
+          <p class="section-subtitle">دور على طلبك أو اختار القسم</p>
+          <div class="divider"></div>
+        </div>
+
+        <div class="menu-controls">
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="menuSearch"
+              class="search-input"
+              placeholder="ابحث في المنيو… مثال: تشيز، بطاطس، دجاج، بيبسي"
+              aria-label="ابحث في أصناف منيو BeeBurger"
+            />
+          </div>
+
+          <div class="cat-pills" role="group" aria-label="تصنيف أصناف المنيو">
+            <button type="button" class="cat-btn active" data-category="all">الكل</button>
+            <button type="button" class="cat-btn" data-category="burgers">برجر</button>
+            <button type="button" class="cat-btn" data-category="meals">وجبات</button>
+            <button type="button" class="cat-btn" data-category="sides">مقبلات</button>
+            <button type="button" class="cat-btn" data-category="drinks">مشروبات</button>
+            <button type="button" class="cat-btn" data-category="extras">إضافات</button>
+          </div>
+        </div>
+
+        <!-- قائمة مبدئية — عدّلها واستبدل "حسب الطلب" بالأسعار الفعلية -->
+        <div id="menuContainer">
+          <!-- برجر -->
+          <div class="menu-group" data-group="burgers">
+            <h3 class="menu-group-title">🍔 برجر</h3>
+            <div class="menu-grid">
+              <article class="menu-item" data-category="burgers" data-search="كلاسيك برجر classic burger">
+                <div>
+                  <h4 class="item-name">كلاسيك برجر</h4>
+                  <p class="item-desc">برجر لحم طازة مع صوص بيتي</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="burgers" data-search="تشيز برجر cheese burger جبنة">
+                <div>
+                  <h4 class="item-name">تشيز برجر</h4>
+                  <p class="item-desc">برجر مع شريحة جبنة شيدر سايحة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="burgers" data-search="دبل برجر double burger">
+                <div>
+                  <h4 class="item-name">دبل برجر</h4>
+                  <p class="item-desc">قطعتين برجر مشوي على الفحم</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="burgers" data-search="برجر دجاج chicken burger فراخ">
+                <div>
+                  <h4 class="item-name">برجر دجاج</h4>
+                  <p class="item-desc">برجر فراخ مشوي طازة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="burgers" data-search="تشيكن كرسبي crispy chicken مقرمش">
+                <div>
+                  <h4 class="item-name">تشيكن كرسبي</h4>
+                  <p class="item-desc">صدر دجاج مقرمش مع صوص</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="burgers" data-search="سبايسي برجر spicy burger حار">
+                <div>
+                  <h4 class="item-name">سبايسي برجر</h4>
+                  <p class="item-desc">برجر بتتبيلة وصوص سبايسي حار</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- وجبات -->
+          <div class="menu-group" data-group="meals">
+            <h3 class="menu-group-title">🍟 وجبات (برجر + بطاطس + مشروب)</h3>
+            <div class="menu-grid">
+              <article class="menu-item" data-category="meals" data-search="وجبة كلاسيك برجر بطاطس مشروب">
+                <div>
+                  <h4 class="item-name">وجبة كلاسيك</h4>
+                  <p class="item-desc">كلاسيك برجر + بطاطس + مشروب</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="meals" data-search="وجبة تشيز برجر بطاطس مشروب">
+                <div>
+                  <h4 class="item-name">وجبة تشيز</h4>
+                  <p class="item-desc">تشيز برجر + بطاطس + مشروب</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="meals" data-search="وجبة دبل برجر بطاطس مشروب">
+                <div>
+                  <h4 class="item-name">وجبة دبل</h4>
+                  <p class="item-desc">دبل برجر + بطاطس + مشروب</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="meals" data-search="وجبة دجاج برجر فراخ بطاطس مشروب">
+                <div>
+                  <h4 class="item-name">وجبة دجاج</h4>
+                  <p class="item-desc">برجر دجاج + بطاطس + مشروب</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- مقبلات -->
+          <div class="menu-group" data-group="sides">
+            <h3 class="menu-group-title">🍟 مقبلات</h3>
+            <div class="menu-grid">
+              <article class="menu-item" data-category="sides" data-search="بطاطس محمرة fries">
+                <div>
+                  <h4 class="item-name">بطاطس</h4>
+                  <p class="item-desc">بطاطس مقرمشة وسخنة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="sides" data-search="بطاطس بالجبنة cheese fries">
+                <div>
+                  <h4 class="item-name">بطاطس بالجبنة</h4>
+                  <p class="item-desc">بطاطس مقرمشة بصوص الجبنة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="sides" data-search="حلقات بصل onion rings">
+                <div>
+                  <h4 class="item-name">حلقات بصل</h4>
+                  <p class="item-desc">حلقات بصل مقرمشة ذهبية</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="sides" data-search="ناجتس nuggets">
+                <div>
+                  <h4 class="item-name">ناجتس</h4>
+                  <p class="item-desc">قطع دجاج مقرمشة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="sides" data-search="كول سلو coleslaw سلطة">
+                <div>
+                  <h4 class="item-name">كول سلو</h4>
+                  <p class="item-desc">سلطة كول سلو طازة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- مشروبات -->
+          <div class="menu-group" data-group="drinks">
+            <h3 class="menu-group-title">🥤 مشروبات</h3>
+            <div class="menu-grid">
+              <article class="menu-item" data-category="drinks" data-search="بيبسي pepsi">
+                <div>
+                  <h4 class="item-name">بيبسي</h4>
+                  <p class="item-desc">مشروب غازي بارد</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="drinks" data-search="مياه water">
+                <div>
+                  <h4 class="item-name">مياه</h4>
+                  <p class="item-desc">مياه معدنية باردة</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="drinks" data-search="عصير juice">
+                <div>
+                  <h4 class="item-name">عصير</h4>
+                  <p class="item-desc">عصير منعش</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="drinks" data-search="ليمون بالنعناع lemon mint">
+                <div>
+                  <h4 class="item-name">ليمون بالنعناع</h4>
+                  <p class="item-desc">ليمون فريش بالنعناع البارد</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+            </div>
+          </div>
+
+          <!-- إضافات -->
+          <div class="menu-group" data-group="extras">
+            <h3 class="menu-group-title">🔥 إضافات</h3>
+            <div class="menu-grid">
+              <article class="menu-item" data-category="extras" data-search="جبنة شيدر cheddar cheese">
+                <div>
+                  <h4 class="item-name">جبنة شيدر</h4>
+                  <p class="item-desc">شريحة جبنة شيدر إضافية</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="extras" data-search="بيكن bacon">
+                <div>
+                  <h4 class="item-name">بيكن (لو متاح)</h4>
+                  <p class="item-desc">إضافة بيكن حسب التوافر</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="extras" data-search="صوص إضافي sauce">
+                <div>
+                  <h4 class="item-name">صوص إضافي</h4>
+                  <p class="item-desc">من صوصاتنا البيتي</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+
+              <article class="menu-item" data-category="extras" data-search="بصل وطماطم زيادة">
+                <div>
+                  <h4 class="item-name">بصل وطماطم زيادة</h4>
+                  <p class="item-desc">خضار طازة إضافية للساندوتش</p>
+                </div>
+                <span class="item-price">حسب الطلب</span>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div id="menuNoResults" class="no-results" hidden>
+          <h3>لا نتائج</h3>
+          <p>مفيش أصناف مطابقة للبحث ده — جرّب كلمة تانية أو ارجع لكل المنيو.</p>
+          <button type="button" id="resetMenuBtn" class="btn btn-outline btn-sm" style="margin-top: 12px;">عرض كل المنيو</button>
+        </div>
+
+        <p class="menu-note">
+          الأسعار والتفاصيل اتصل عليها: <a href="tel:01070131408" dir="ltr">010 70131408</a> — القائمة قابلة للتغيير
+        </p>
+      </div>
+    </section>
+
+    <!-- 7) معرض الصور -->
+    <section id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">صور BeeBurger</h2>
+          <p class="section-subtitle">اضغط على أي صورة للتكبير</p>
+          <div class="divider"></div>
+        </div>
+
+        <div class="gallery-grid">
+          <button type="button" class="gallery-card" aria-label="عرض صورة برجر على الفحم">
+            <!-- استبدل الصورة هنا: ضع صورة حقيقية بنسبة 4:5 -->
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='g1' cx='50%25' cy='40%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ff5a1f' stop-opacity='0.4'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23g1)'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%8D%94%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='24' font-weight='800'%3E%D8%A8%D8%B1%D8%AC%D8%B1 %D8%B9%D9%84%D9%89 %D8%A7%D9%84%D9%81%D8%AD%D9%85%3C/text%3E%3C/svg%3E" alt="برجر على الفحم من BeeBurger" />
+            <span class="gallery-caption">برجر طازة على الفحم</span>
+          </button>
+
+          <button type="button" class="gallery-card" aria-label="عرض صورة بطاطس مقرمشة">
+            <!-- استبدل الصورة هنا: ضع صورة حقيقية بنسبة 4:5 -->
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='g2' cx='50%25' cy='40%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffc233' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23g2)'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%8D%9F%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='24' font-weight='800'%3E%D8%A8%D8%B7%D8%A7%D8%B7%D8%B3 %D8%B3%D8%AE%D9%86%D8%A9%3C/text%3E%3C/svg%3E" alt="بطاطس مقرمشة سخنة من BeeBurger" />
+            <span class="gallery-caption">بطاطس مقرمشة بالجبنة</span>
+          </button>
+
+          <button type="button" class="gallery-card" aria-label="عرض صورة تشيز ودبل برجر">
+            <!-- استبدل الصورة هنا: ضع صورة حقيقية بنسبة 4:5 -->
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='g3' cx='50%25' cy='40%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ff5a1f' stop-opacity='0.38'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23g3)'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%94%A5%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='24' font-weight='800'%3E%D8%AF%D8%A8%D9%84 %D9%88%D8%AA%D8%B4%D9%8A%D8%B2 %D8%A8%D8%B1%D8%AC%D8%B1%3C/text%3E%3C/svg%3E" alt="دبل وتشيز برجر من BeeBurger" />
+            <span class="gallery-caption">دبل وتشيز برجر</span>
+          </button>
+
+          <button type="button" class="gallery-card" aria-label="عرض صورة وجبات كومبو">
+            <!-- استبدل الصورة هنا: ضع صورة حقيقية بنسبة 4:5 -->
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='g4' cx='50%25' cy='40%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffc233' stop-opacity='0.32'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23g4)'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%A5%A4%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='24' font-weight='800'%3E%D9%88%D8%AC%D8%A8%D8%A7%D8%AA %D9%88%D9%85%D8%B4%D8%B1%D9%88%D8%A8%D8%A7%D8%AA%3C/text%3E%3C/svg%3E" alt="وجبات ومشروبات باردة من BeeBurger" />
+            <span class="gallery-caption">وجبات متكاملة ومشروبات</span>
+          </button>
+
+          <button type="button" class="gallery-card" aria-label="عرض صورة تشيكن كرسبي">
+            <!-- استبدل الصورة هنا: ضع صورة حقيقية بنسبة 4:5 -->
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='g5' cx='50%25' cy='40%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ff5a1f' stop-opacity='0.36'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23g5)'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%8C%AD%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='24' font-weight='800'%3E%D8%AA%D8%B4%D9%8A%D9%83%D9%86 %D9%83%D8%B1%D8%B3%D8%A8%D9%8A%3C/text%3E%3C/svg%3E" alt="تشيكن كرسبي وصوصات بيتي" />
+            <span class="gallery-caption">تشيكن كرسبي وصوصات بيتي</span>
+          </button>
+
+          <button type="button" class="gallery-card" aria-label="عرض صورة استلام الطلبات من المطعم">
+            <!-- استبدل الصورة هنا: ضع صورة حقيقية بنسبة 4:5 -->
+            <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'%3E%3Cdefs%3E%3CradialGradient id='g6' cx='50%25' cy='40%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffc233' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%231a1817'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='500' fill='url(%23g6)'/%3E%3Ctext x='200' y='215' text-anchor='middle' font-size='64'%3E%F0%9F%90%9D%3C/text%3E%3Ctext x='200' y='285' text-anchor='middle' fill='%23ffc233' font-family='Tajawal,sans-serif' font-size='24' font-weight='800'%3E%D8%A7%D8%B3%D8%AA%D9%84%D8%A7%D9%85 %D8%B3%D8%B1%D9%8A%D8%B9%3C/text%3E%3C/svg%3E" alt="استلام من مطعم BeeBurger في بنها" />
+            <span class="gallery-caption">استلام سريع وأكل في المطعم</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8) المكان والخريطة -->
+    <section id="location">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">مكاننا في بنها</h2>
+          <p class="section-subtitle">نستقبلكم في قسم بنها للأكل في المطعم أو الاستلام المباشر</p>
+          <div class="divider"></div>
+        </div>
+
+        <div class="location-grid">
+          <div class="panel-card">
+            <div class="location-meta">
+              <div class="location-line">
+                <span aria-hidden="true">📍</span>
+                <div>
+                  <strong>العنوان:</strong>
+                  <p id="addressText">F54Q+F75, Qism Banha, Banha, Al-Qalyubia Governorate 6462160</p>
+                </div>
+              </div>
+
+              <div class="location-line">
+                <span aria-hidden="true">🐝</span>
+                <div>
+                  <strong>Plus Code:</strong>
+                  <span dir="ltr">F54Q+F75 Banha</span>
+                </div>
+              </div>
+
+              <div class="hours-box">
+                <span>🕒 المواعيد: اتصل للتأكد</span>
+                <a href="tel:01070131408" class="btn btn-primary btn-sm" aria-label="اتصل للتأكد من مواعيد العمل">📞 اتصل</a>
+              </div>
+            </div>
+
+            <div class="location-actions">
+              <a
+                href="https://www.google.com/maps/dir/?api=1&destination=F54Q%2BF75%20Banha"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-flame"
+                aria-label="افتح الاتجاهات إلى BeeBurger على خرائط جوجل"
+              >📍 الاتجاهات</a>
+
+              <button
+                type="button"
+                id="copyAddressBtn"
+                class="btn btn-outline"
+                aria-label="انسخ عنوان مطعم BeeBurger"
+              >📋 انسخ العنوان</button>
+            </div>
+          </div>
+
+          <div class="map-wrap">
+            <iframe
+              class="map-frame"
+              title="خريطة موقع مطعم BeeBurger في بنها"
+              src="https://maps.google.com/maps?q=F54Q%2BF75%20Banha&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9) دعوة للتقييم (بدون أرقام تقييم أو آراء حالياً) -->
+    <section id="reviews" aria-label="قيّمنا على جوجل">
+      <div class="container">
+        <div class="reviews-cta-card">
+          <h2 class="reviews-cta-title">🐝 جربت BeeBurger؟ رأيك يهمنا</h2>
+          <p class="reviews-cta-sub">شاركنا تجربتك على خرائط جوجل وساعدنا نقدم لك دائماً أفضل برجر في بنها.</p>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=BeeBurger+Banha"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+            aria-label="قيّم مطعم BeeBurger على خرائط جوجل"
+          >📍 قيّمنا على Google</a>
+
+          <!-- لو حبيت تضيف تقييمات لاحقًا، فعّلها من هنا:
+          <div class="reviews-grid" style="margin-top: 24px;">
+            <article class="panel-card" style="padding: 18px;">
+              <p>«نص التقييم هنا»</p>
+              <strong style="color: var(--mustard);">اسم العميل</strong>
+            </article>
+          </div>
+          -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 10) اطلب وتواصل معنا -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">اطلب أو تواصل معانا</h2>
+          <p class="section-subtitle">للاستلام من المطعم أو الحجز والاستفسار عن الأسعار والمواعيد</p>
+          <div class="divider"></div>
+        </div>
+
+        <div id="order" class="contact-card">
+          <p>كلمنا أو ابعت طلبك على واتساب</p>
+          <a href="tel:01070131408" class="phone-big" aria-label="اتصل على 010 70131408">010 70131408</a>
+
+          <div class="contact-actions">
+            <a href="tel:01070131408" class="btn btn-primary" aria-label="اتصل برقم 010 70131408">📞 اتصل</a>
+
+            <!-- استبدل رقم الواتساب هنا إذا تغير رقم الهاتف -->
+            <a
+              href="https://wa.me/201070131408?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20BeeBurger"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-flame"
+              aria-label="اطلب الآن من BeeBurger عبر واتساب"
+            >🛍️ اطلب على واتساب</a>
+
+            <a
+              href="https://www.google.com/maps/dir/?api=1&destination=F54Q%2BF75%20Banha"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+              aria-label="افتح الاتجاهات إلى BeeBurger"
+            >📍 الاتجاهات</a>
+          </div>
+
+          <p class="contact-meta">أكل في المطعم (Dine-in) · استلام من المطعم (Takeaway) · المواعيد: اتصل للتأكد</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 11) التذييل -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand">🐝 BeeBurger</p>
+      <p>F54Q+F75، قسم بنها، القليوبية · <a href="tel:01070131408" dir="ltr">010 70131408</a></p>
+      <p style="margin-top: 6px;">© <span id="footerYear"></span> BeeBurger. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <!-- شريط التنقل السفلي للهواتف -->
+  <nav class="mobile-bottom-bar" aria-label="اختصارات الجوال">
+    <a href="tel:01070131408" class="mobile-bar-btn btn-primary" aria-label="اتصل بمطعم BeeBurger">📞 اتصل</a>
+    <a href="#menu" class="mobile-bar-btn btn-outline" aria-label="افتح المنيو">🍔 المنيو</a>
+    <a
+      href="https://wa.me/201070131408?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20BeeBurger"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mobile-bar-btn btn-flame"
+      aria-label="تواصل عبر واتساب"
+    >🛍️ واتساب</a>
+  </nav>
+
+  <!-- Lightbox لمعرض الصور -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="lightbox-dialog">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+      <div class="lightbox-bar">
+        <span id="lightboxTitle" class="lightbox-title"></span>
+        <button type="button" id="lightboxClose" class="lightbox-close" aria-label="إغلاق عرض الصورة">إغلاق ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast تأكيد نسخ العنوان -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 1) تحديث سنة التذييل تلقائياً
+      var yearEl = document.getElementById("footerYear");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // 2) بحث وتصفية المنيو التفاعلي
+      var searchInput = document.getElementById("menuSearch");
+      var catButtons = document.querySelectorAll(".cat-btn");
+      var menuGroups = document.querySelectorAll(".menu-group");
+      var noResultsEl = document.getElementById("menuNoResults");
+      var resetMenuBtn = document.getElementById("resetMenuBtn");
+      var activeCategory = "all";
+
+      function normalizeArabic(str) {
+        return (str || "")
+          .toLowerCase()
+          .trim()
+          .replace(/[أإآ]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ة/g, "ه");
+      }
+
+      function filterMenu() {
+        var query = normalizeArabic(searchInput ? searchInput.value : "");
+        var totalVisible = 0;
+
+        menuGroups.forEach(function (group) {
+          var groupKey = group.getAttribute("data-group");
+          var items = group.querySelectorAll(".menu-item");
+          var visibleInGroup = 0;
+
+          items.forEach(function (item) {
+            var itemCat = item.getAttribute("data-category");
+            var matchCat = activeCategory === "all" || itemCat === activeCategory;
+            var text = normalizeArabic(item.textContent + " " + (item.getAttribute("data-search") || ""));
+            var matchSearch = !query || text.indexOf(query) !== -1;
+
+            var show = matchCat && matchSearch;
+            item.hidden = !show;
+            if (show) {
+              visibleInGroup += 1;
+              totalVisible += 1;
+            }
+          });
+
+          group.hidden = !((activeCategory === "all" || groupKey === activeCategory) && visibleInGroup > 0);
+        });
+
+        if (noResultsEl) {
+          noResultsEl.hidden = totalVisible > 0;
+        }
+      }
+
+      catButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeCategory = btn.getAttribute("data-category") || "all";
+          catButtons.forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          filterMenu();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener("input", filterMenu);
+      }
+
+      if (resetMenuBtn) {
+        resetMenuBtn.addEventListener("click", function () {
+          activeCategory = "all";
+          if (searchInput) searchInput.value = "";
+          catButtons.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-category") === "all");
+          });
+          filterMenu();
+        });
+      }
+
+      // 3) Lightbox معرض الصور
+      var lightbox = document.getElementById("lightbox");
+      var lightboxImg = document.getElementById("lightboxImg");
+      var lightboxTitle = document.getElementById("lightboxTitle");
+      var lightboxClose = document.getElementById("lightboxClose");
+      var galleryCards = document.querySelectorAll(".gallery-card");
+      var lastTrigger = null;
+
+      function openLightbox(card) {
+        var img = card.querySelector("img");
+        var caption = card.querySelector(".gallery-caption");
+        if (!img || !lightbox || !lightboxImg) return;
+
+        lastTrigger = card;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        if (lightboxTitle) {
+          lightboxTitle.textContent = caption ? caption.textContent : img.alt;
+        }
+        lightbox.hidden = false;
+        if (lightboxClose) lightboxClose.focus();
+      }
+
+      function closeLightbox() {
+        if (!lightbox || lightbox.hidden) return;
+        lightbox.hidden = true;
+        if (lightboxImg) lightboxImg.src = "";
+        if (lastTrigger) {
+          lastTrigger.focus();
+          lastTrigger = null;
+        }
+      }
+
+      galleryCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          openLightbox(card);
+        });
+      });
+
+      if (lightboxClose) {
+        lightboxClose.addEventListener("click", closeLightbox);
+      }
+
+      if (lightbox) {
+        lightbox.addEventListener("click", function (event) {
+          if (event.target === lightbox) {
+            closeLightbox();
+          }
+        });
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeLightbox();
+        }
+      });
+
+      // 4) نسخ العنوان + إشعار Toast
+      var copyBtn = document.getElementById("copyAddressBtn");
+      var addressTextEl = document.getElementById("addressText");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      if (copyBtn && addressTextEl) {
+        copyBtn.addEventListener("click", function () {
+          var fullAddress = addressTextEl.textContent.trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullAddress)
+              .then(function () {
+                showToast("✓ تم نسخ عنوان BeeBurger");
+              })
+              .catch(function () {
+                showToast("تعذر النسخ التلقائي — انسخ العنوان يدوياً");
+              });
+          } else {
+            var temp = document.createElement("textarea");
+            temp.value = fullAddress;
+            temp.setAttribute("readonly", "");
+            temp.style.position = "absolute";
+            temp.style.left = "-9999px";
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+              document.execCommand("copy");
+              showToast("✓ تم نسخ عنوان BeeBurger");
+            } catch (err) {
+              showToast("تعذر النسخ التلقائي — انسخ العنوان يدوياً");
+            }
+            document.body.removeChild(temp);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
